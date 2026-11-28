@@ -9,8 +9,8 @@ that exact macro-factor neutrality destroyed useful alpha in v12.
 - `S1`: Kalman RV with hard dollar neutrality but quadratic penalties for equity, duration,
   credit, commodity and USD exposures.
 - `S2`: trend in a separate optimizer with a 35% net cap and soft macro penalties.
-- `S3`: S1 plus a no-trade gate requiring expected portfolio alpha to exceed 1.5 times modeled
-  round-trip transaction cost.
+- `S3`: S1 plus a no-trade gate requiring incremental alpha relative to the old portfolio to exceed
+  1.5 times incremental round-trip transaction cost plus any increase in variance/factor risk.
 - `S4`: S3 plus 50% diagonal covariance shrinkage.
 - `S5`: portfolio-level inverse-volatility combination of the separately optimized trend and RV
   sleeves. It is diagnostic and does not retroactively merge their optimizers.

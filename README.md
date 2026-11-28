@@ -9,12 +9,30 @@ separate sleeves, and RV trades must clear a modeled round-trip cost gate.
 
 The result is **rejected**. Softening macro neutrality worsened Kalman RV, and the cost-aware
 versions admitted **zero trades** because expected alpha did not exceed 1.5× round-trip cost.
-Directional trend recovered train performance but produced only **0.009 development Sharpe**.
+Directional trend improved after the incremental gate correction but produced only **0.159
+development Sharpe** and **0.51% CAGR**.
 The 2021–2024 test was not loaded. See the
 [protocol](docs/STAT_ARB_PROTOCOL_V13_SOFT.md),
 [optimizer](backtest/soft_factor.py),
 [evaluator](scripts/evaluate_stat_arb_v13_soft.py), and
 [decision](reports/stat_arb_v13_soft/decision.json).
+
+## Equity v14 fundamental research
+
+The next distinct alpha family is specified in
+[Equity Research Protocol v14](docs/EQUITY_RESEARCH_PROTOCOL_V14.md): quarterly fundamental
+surprise combined 50/50 with industry-residual momentum. The implementation preserves amendments
+as new events, activates filings only on the next tradable session after EDGAR acceptance, selects
+industry-local 20% tails, and evaluates trades using incremental expected return and incremental
+round-trip cost.
+
+The current status is [`V14_BLOCKED_DATA_GATE`](reports/equity_v14/REPORT.md). No backtest was run
+because exact acceptance timestamps, amendment history, PIT membership and historical borrow cost
+are not all present. See the [signal code](features/fundamental_surprise_v14.py),
+[portfolio admission code](portfolio/fundamental_long_short_v14.py), and
+[data-gate evaluator](scripts/evaluate_equity_v14.py). The
+[SEC raw collector](scripts/collect_sec_v14.py) requires an identifying `SEC_USER_AGENT` and stores
+immutable submissions/companyfacts JSON before any normalization.
 
 Research platform for cross-asset trend, equity statistical arbitrage, cost-aware portfolio
 construction, walk-forward validation and fail-closed paper execution.

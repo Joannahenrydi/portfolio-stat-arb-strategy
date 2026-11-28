@@ -13,10 +13,10 @@ soft-penalty ablation against the v12 exact-neutral controls.
 |---|---:|---:|---:|---:|---:|
 | Exact-neutral trend control | -0.74% | -0.715 | -0.399 | -4.28% | 100% |
 | Exact-neutral Kalman RV | -0.02% | -0.141 | +0.283 | -0.47% | 100% |
-| Soft-factor Kalman RV | -1.39% | -1.241 | -0.955 | -6.75% | 95.0% |
+| Soft-factor Kalman RV | -0.70% | -0.652 | -0.354 | -4.56% | 100% |
 | Soft RV + cost gate | 0.00% | n/a | n/a | 0.00% | **0%** |
 | Soft RV + cost gate + shrinkage | 0.00% | n/a | n/a | 0.00% | **0%** |
-| Separate directional trend | -0.03% | +0.009 | +0.174 | -7.63% | 100% |
+| Separate directional trend | +0.51% | +0.159 | +0.308 | -8.10% | 39.8% |
 
 ## Findings
 
@@ -28,8 +28,13 @@ The cost gate rejected every proposed RV trade. That is the correct economic out
 train-calibrated expected edge never exceeded 1.5 times modeled round-trip cost. Covariance
 shrinkage cannot create an edge that is smaller than execution friction.
 
-Separating trend from RV was still necessary and informative. Directional trend recovered strong
-train performance, but development net Sharpe was only 0.009. Combining it with an all-cash RV
+The gate was re-audited to compare `alpha @ (new_weight - old_weight)`, not total target alpha.
+It also charges only incremental transition/liquidation cost and adds a buffer only when variance
+or factor risk increases. The corrected implementation still admitted zero RV trades.
+
+Separating trend from RV was still necessary and informative. Directional trend recovered positive
+development performance after the incremental cost-gate correction, but net Sharpe was only 0.159
+and CAGR only 0.51%. Combining it with an all-cash RV
 sleeve adds no diversification value.
 
 The next Stat-Arb version should not tune the factor penalty or weaken the cost gate to force

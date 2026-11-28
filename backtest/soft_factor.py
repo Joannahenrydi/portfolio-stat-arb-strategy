@@ -35,6 +35,40 @@ class SoftFactorConfig:
     max_iterations: int = 500
 
 
+def incremental_trade_gate(
+    alpha: np.ndarray,
+    previous: np.ndarray,
+    target: np.ndarray,
+    covariance: np.ndarray,
+    loadings: np.ndarray,
+    config: SoftFactorConfig,
+    transition_cost: float,
+    previous_exit_cost: float,
+    target_exit_cost: float,
+) -> dict[str, float | bool]:
+    """Evaluate only the incremental economics of replacing old weights."""
+    delta_alpha = float(alpha @ (target - previous))
+    delta_variance = float(target @ covariance @ target - previous @ covariance @ previous)
+    old_factor, new_factor = loadings.T @ previous, loadings.T @ target
+    delta_factor_penalty = config.factor_penalty * (
+        float(new_factor @ new_factor) - float(old_factor @ old_factor)
+    )
+    risk_buffer = (
+        config.risk_aversion * max(delta_variance, 0.0)
+        + max(delta_factor_penalty, 0.0)
+    )
+    roundtrip = transition_cost + max(target_exit_cost - previous_exit_cost, 0.0)
+    threshold = config.cost_gate_multiple * roundtrip + risk_buffer
+    admitted = True if config.cost_gate_multiple <= 0 else delta_alpha > threshold
+    return {
+        "admitted": bool(admitted),
+        "delta_expected_alpha": delta_alpha,
+        "incremental_roundtrip_cost": float(roundtrip),
+        "incremental_risk_buffer": float(risk_buffer),
+        "threshold": float(threshold),
+    }
+
+
 def run_soft_factor_backtest(
     expected_return: pd.DataFrame,
     returns: pd.DataFrame,
@@ -163,8 +197,21 @@ def run_soft_factor_backtest(
 
         target_cost = projected_cost(target_inside)
         expected_alpha = float(alpha @ target_inside)
-        gate = config.cost_gate_multiple * 2 * target_cost["transaction"]
-        admitted = expected_alpha > gate
+        # Compare the new portfolio with the actual old portfolio. Include the
+        # current transition plus only the additional future liquidation cost
+        # created by the new target; do not charge the old position twice.
+        zero = np.zeros(len(names))
+        target_exit = estimate_costs(
+            target_inside, zero, daily_vol, liquidity, config.nav, costs
+        )["transaction"]
+        previous_exit = estimate_costs(
+            previous, zero, daily_vol, liquidity, config.nav, costs
+        )["transaction"]
+        gate_result = incremental_trade_gate(
+            alpha, previous, target_inside, covariance, loadings, config,
+            target_cost["transaction"], previous_exit, target_exit,
+        )
+        admitted = bool(gate_result["admitted"])
         if not admitted:
             target_inside = base
             target_cost = projected_cost(target_inside)
@@ -180,7 +227,10 @@ def run_soft_factor_backtest(
             "gross": float(target.abs().sum()), "net": float(target.sum()),
             "turnover": pending_turnover, "expected_alpha": values["alpha"],
             "variance": values["variance"], "factor_penalty": values["factor_penalty"],
-            "cost_gate": gate, "trade_admitted": bool(admitted),
+            "delta_expected_alpha": gate_result["delta_expected_alpha"],
+            "incremental_roundtrip_cost": gate_result["incremental_roundtrip_cost"],
+            "incremental_risk_buffer": gate_result["incremental_risk_buffer"],
+            "cost_gate": gate_result["threshold"], "trade_admitted": bool(admitted),
             "max_factor_exposure": float(factor.abs().max()),
             **{f"exposure_{name}": float(value) for name, value in factor.items()},
         })

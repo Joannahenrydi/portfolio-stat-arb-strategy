@@ -1,0 +1,15 @@
+{
+  "status": "V14_BLOCKED_DATA_GATE",
+  "checks": {
+    "price_bars_all.csv": true,
+    "price_bars_raw.csv": true,
+    "price_market_calendar.csv": true,
+    "processed_fundamental_events.parquet": false,
+    "processed_sp500_membership_daily.parquet": false,
+    "processed_borrow_cost_daily.parquet": false,
+    "exact_acceptance_timestamp": false,
+    "amendment_history_present": false
+  },
+  "schemas": {},
+  "orders_allowed": false
+}

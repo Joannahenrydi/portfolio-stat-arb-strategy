@@ -3,6 +3,6 @@
   "test_2021_2024_loaded": false,
   "orders_allowed": false,
   "best_development_sharpe_experiment": "S2_directional_trend",
-  "best_development_sharpe": 0.008805839909623824,
+  "best_development_sharpe": 0.15948872386071794,
   "rv_profitable_after_soft_penalty": false
 }
