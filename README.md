@@ -1,5 +1,21 @@
 # Cross-Asset Statistical Arbitrage & Trend Research Platform
 
+## v13 soft-penalty revision
+
+The new [v13 soft-penalty study](reports/stat_arb_v13_soft/REPORT.md) tests whether exact macro
+neutrality removed the v12 alpha. Dollar neutrality remains hard for RV, while equity, duration,
+credit, commodity and USD exposures receive quadratic penalties. Trend and RV are optimized in
+separate sleeves, and RV trades must clear a modeled round-trip cost gate.
+
+The result is **rejected**. Softening macro neutrality worsened Kalman RV, and the cost-aware
+versions admitted **zero trades** because expected alpha did not exceed 1.5× round-trip cost.
+Directional trend recovered train performance but produced only **0.009 development Sharpe**.
+The 2021–2024 test was not loaded. See the
+[protocol](docs/STAT_ARB_PROTOCOL_V13_SOFT.md),
+[optimizer](backtest/soft_factor.py),
+[evaluator](scripts/evaluate_stat_arb_v13_soft.py), and
+[decision](reports/stat_arb_v13_soft/decision.json).
+
 Research platform for cross-asset trend, equity statistical arbitrage, cost-aware portfolio
 construction, walk-forward validation and fail-closed paper execution.
 
